@@ -8,6 +8,7 @@ import {
   showView,
   setConnectionStatus,
   toggleScanner,
+  clearToasts,
   toast,
   copyText,
   pasteText,
@@ -55,6 +56,7 @@ function bindChannel(channel) {
   });
   channel.addEventListener('open', () => {
     setConnectionStatus('Connected', 'online');
+    clearToasts();
     showView('connected');
   });
   channel.addEventListener('close', () => {
@@ -126,12 +128,17 @@ async function handleCode(text, expected) {
     await joinOffer(signal.sdp);
   } else {
     if (!pc) throw new Error('Create a room first, then enter the reply code');
+    if (dc?.readyState === 'open') throw new Error('Already connected');
     await acceptAnswer(pc, signal.sdp);
     toast('Connecting…');
   }
 }
 
 async function scanCode(expected) {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    toast('Camera access needs HTTPS — paste the code instead', 'error');
+    return;
+  }
   toggleScanner(true);
   try {
     scanner = await scanCamera($('#scanner-video'));

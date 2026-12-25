@@ -23,6 +23,10 @@ export function toggleScanner(visible) {
   $('#scanner').classList.toggle('hidden', !visible);
 }
 
+export function clearToasts() {
+  $('#toasts').replaceChildren();
+}
+
 export function toast(message, kind = 'info') {
   const element = document.createElement('div');
   element.className = `toast toast-${kind}`;

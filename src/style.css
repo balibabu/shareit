@@ -168,8 +168,8 @@ p {
 }
 
 .qr-box {
-  display: inline-block;
-  margin: 16px 0 12px;
+  max-width: 304px;
+  margin: 16px auto 12px;
   padding: 12px;
   background: #fff;
   border-radius: 16px;
@@ -178,7 +178,7 @@ p {
 
 .qr-box canvas {
   display: block;
-  width: min(280px, 72vw);
+  width: 100%;
   height: auto;
 }
 

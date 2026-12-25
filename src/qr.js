@@ -2,7 +2,10 @@ import QRCode from 'qrcode';
 import jsQR from 'jsqr';
 
 export function drawQr(canvas, text) {
-  return QRCode.toCanvas(canvas, text, { errorCorrectionLevel: 'M', margin: 4, width: 480 });
+  return QRCode.toCanvas(canvas, text, { errorCorrectionLevel: 'M', margin: 4, width: 480 }).then(() => {
+    canvas.style.width = '';
+    canvas.style.height = '';
+  });
 }
 
 export async function scanCamera(video) {
