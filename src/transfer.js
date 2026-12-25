@@ -1,36 +1,27 @@
-const CHUNK_SIZE = 16384;
-const HIGH_WATER = 1024 * 1024;
+const CHUNK_SIZE = 256 * 1024;
+const HIGH_WATER = 8 * 1024 * 1024;
+const POLL_MS = 1;
 
 function uid() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }
 
-function waitForDrain(dc) {
-  if (dc.bufferedAmount <= HIGH_WATER) return undefined;
-  return new Promise((resolve, reject) => {
-    const cleanup = () => {
-      dc.removeEventListener('bufferedamountlow', onDrain);
-      dc.removeEventListener('close', onClose);
-      dc.removeEventListener('error', onClose);
-    };
-    const onDrain = () => {
-      cleanup();
-      resolve();
-    };
-    const onClose = () => {
-      cleanup();
-      reject(new Error('Connection closed'));
-    };
-    dc.addEventListener('bufferedamountlow', onDrain);
-    dc.addEventListener('close', onClose);
-    dc.addEventListener('error', onClose);
-  });
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function assertOpen(dc) {
+  if (dc.readyState !== 'open') throw new Error('Connection closed');
+}
+
+async function waitForCapacity(dc) {
+  while (dc.bufferedAmount > HIGH_WATER) {
+    assertOpen(dc);
+    await sleep(POLL_MS);
+  }
 }
 
 export function attachTransfer(dc, { onMeta, onProgress, onComplete }) {
   dc.binaryType = 'arraybuffer';
-  dc.bufferedAmountLowThreshold = HIGH_WATER / 2;
   let incoming = null;
   dc.addEventListener('message', (event) => {
     if (typeof event.data === 'string') {
@@ -45,7 +36,6 @@ export function attachTransfer(dc, { onMeta, onProgress, onComplete }) {
       }
     } else if (incoming) {
       incoming.parts.push(event.data);
-      incoming.received += event.data.byteLength;
       onProgress(incoming);
     }
   });
@@ -57,9 +47,9 @@ export async function sendFile(dc, file, onProgress) {
   let sent = 0;
   onProgress(sent, file.size);
   while (sent < file.size) {
+    await waitForCapacity(dc);
     const buffer = await file.slice(sent, sent + CHUNK_SIZE).arrayBuffer();
-    if (dc.readyState !== 'open') throw new Error('Connection closed');
-    await waitForDrain(dc);
+    assertOpen(dc);
     dc.send(buffer);
     sent += buffer.byteLength;
     onProgress(sent, file.size);

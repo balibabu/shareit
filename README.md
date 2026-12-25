@@ -45,7 +45,7 @@ On any HTTPS host the in-page camera scanner works as well.
 - Both devices must be on the same network. Access-point "client isolation" blocks any peer-to-peer tool, this one included.
 - Chrome may ask for permission to look for devices on your local network (mDNS / local network access). Allow it.
 - Received files are held in memory until saved, so very large files are limited by the receiving device's RAM.
-- Transfers use a WebRTC data channel with 16 KB chunks and backpressure. Brief pauses during very large transfers are normal data-channel behavior.
+- The sender keeps up to 8 MB queued (the browser's hard send-queue limit is 16 MB) using 256 KB chunks, so the link stays saturated instead of pausing for an acknowledgement every megabyte. Speed is bounded by Wi-Fi, not by the app.
 - No folders, no resume, no text snippets, no cross-network transfers. On purpose.
 
 ## Layout
