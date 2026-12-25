@@ -76,7 +76,7 @@ export async function decodeSignal(payload) {
     if ((signal.t !== 'o' && signal.t !== 'a') || typeof signal.s !== 'string') throw new Error('bad payload');
     return { type: signal.t, sdp: restoreSdp(signal.s) };
   } catch {
-    throw new Error('That code is not valid');
+    throw new Error('Invalid code');
   }
 }
 

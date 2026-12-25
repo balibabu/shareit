@@ -10,7 +10,7 @@ export function showView(name) {
   for (const view of VIEWS) $(`#view-${view}`).classList.toggle('hidden', view !== name);
   const reset = $('#btn-reset');
   reset.classList.toggle('hidden', name === 'home');
-  reset.textContent = name === 'connected' ? 'Disconnect' : 'Start over';
+  reset.textContent = name === 'connected' ? 'Disconnect' : 'Back';
 }
 
 export function setConnectionStatus(text, kind) {

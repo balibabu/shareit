@@ -63,6 +63,6 @@ test('payload stays small enough for a scannable QR code', async () => {
 test('garbage is rejected', async () => {
   assert.equal(extractPayload('hello world'), null);
   assert.equal(extractPayload('https://example.com/#x=abc'), null);
-  await assert.rejects(decodeSignal('dl1.Garbage'), /not valid/);
-  await assert.rejects(decodeSignal('dl0.bm90LWpzb24'), /not valid/);
+  await assert.rejects(decodeSignal('dl1.Garbage'), /Invalid code/);
+  await assert.rejects(decodeSignal('dl0.bm90LWpzb24'), /Invalid code/);
 });

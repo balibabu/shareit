@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#4f46e5" />
+    <meta name="theme-color" content="#0b0b0f" />
     <meta
       name="description"
       content="Share files directly between devices on the same network. Peer-to-peer, no servers, no uploads."
@@ -11,7 +11,7 @@
     <title>DropLink — serverless file sharing</title>
     <link
       rel="icon"
-      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M12 16V4m0 0L8 8m4-4l4 4M4 20h16'/></svg>"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b87f0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M12 16V4m0 0L8 8m4-4l4 4M4 20h16'/></svg>"
     />
   </head>
   <body>
@@ -27,67 +27,54 @@
       </header>
 
       <section id="view-home" class="view">
-        <h1>Drop files to a device nearby.</h1>
-        <p class="muted">Straight from one device to another over your network. No servers, no accounts, nothing is uploaded anywhere.</p>
+        <h1>Send files to a device nearby.</h1>
+        <p class="muted">Direct, over your network. No servers.</p>
         <div class="actions">
           <button id="btn-create" class="btn btn-primary" type="button">Create a room</button>
           <button id="btn-join" class="btn" type="button">Join a room</button>
         </div>
-        <ul class="steps">
-          <li><span>1</span><span><strong>Create a room</strong> on one device. It shows a QR code.</span></li>
-          <li><span>2</span><span><strong>Join</strong> from the other device by scanning it. It shows a reply code.</span></li>
-          <li><span>3</span><span><strong>Scan the reply</strong> with the first device, then drop your files.</span></li>
-        </ul>
-        <details class="note">
-          <summary>Why two codes?</summary>
-          <p>Without a signaling server the two browsers must exchange connection details by hand. The QR codes (or copied links) are exactly that exchange. Afterwards everything flows directly between the devices.</p>
-        </details>
       </section>
 
       <section id="view-create" class="view hidden">
-        <h2>Scan this with your other device</h2>
-        <p class="muted">Or copy the link and open it there.</p>
+        <h2>Scan on your other device</h2>
         <div class="qr-box"><canvas id="qr-offer" width="480" height="480"></canvas></div>
         <div class="actions">
           <button id="btn-copy-offer" class="btn" type="button">Copy link</button>
         </div>
-        <div class="divider">then</div>
-        <h3>Scan the reply code shown on the other device</h3>
+        <p class="muted step-label">Then scan the reply code it shows.</p>
         <div class="actions">
-          <button id="btn-scan-reply" class="btn btn-primary" type="button">Use camera</button>
+          <button id="btn-scan-reply" class="btn btn-primary" type="button">Scan reply</button>
           <button id="btn-paste-reply" class="btn" type="button">Paste reply</button>
         </div>
-        <textarea id="input-reply" class="code-input hidden" placeholder="Paste the reply link or code here" spellcheck="false"></textarea>
+        <textarea id="input-reply" class="code-input hidden" placeholder="Paste reply link or code" spellcheck="false"></textarea>
         <button id="btn-submit-reply" class="btn btn-primary hidden" type="button">Connect</button>
       </section>
 
       <section id="view-join" class="view hidden">
         <h2>Join a room</h2>
-        <p class="muted">Scan the code shown on the other device.</p>
         <div class="actions">
-          <button id="btn-scan-offer" class="btn btn-primary" type="button">Use camera</button>
+          <button id="btn-scan-offer" class="btn btn-primary" type="button">Scan code</button>
           <button id="btn-paste-offer" class="btn" type="button">Paste code</button>
         </div>
-        <textarea id="input-offer" class="code-input hidden" placeholder="Paste the room link or code here" spellcheck="false"></textarea>
+        <textarea id="input-offer" class="code-input hidden" placeholder="Paste room link or code" spellcheck="false"></textarea>
         <button id="btn-submit-offer" class="btn btn-primary hidden" type="button">Continue</button>
       </section>
 
       <section id="view-reply" class="view hidden">
         <h2>Show this to the other device</h2>
-        <p class="muted">It scans this reply code to finish the connection.</p>
         <div class="qr-box"><canvas id="qr-answer" width="480" height="480"></canvas></div>
         <div class="actions">
-          <button id="btn-copy-answer" class="btn" type="button">Copy reply link</button>
+          <button id="btn-copy-answer" class="btn" type="button">Copy link</button>
         </div>
-        <p id="reply-status" class="status pending">Waiting for the other device…</p>
+        <p id="reply-status" class="status pending">Waiting…</p>
       </section>
 
       <section id="view-connected" class="view hidden">
         <p id="conn-status" class="status online">Connected</p>
         <label id="dropzone" class="dropzone">
           <input id="file-input" type="file" multiple hidden />
-          <strong>Drop files here</strong>
-          <span>or tap to choose</span>
+          <strong>Drop files</strong>
+          <span>or tap to browse</span>
         </label>
         <ul id="transfers" class="transfers"></ul>
       </section>
@@ -95,7 +82,6 @@
       <div id="scanner" class="scanner hidden">
         <video id="scanner-video" autoplay muted playsinline></video>
         <div class="scanner-frame"></div>
-        <p class="scanner-hint">Point the camera at the QR code</p>
         <button id="btn-scan-cancel" class="btn btn-light" type="button">Cancel</button>
       </div>
 

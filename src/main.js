@@ -34,9 +34,9 @@ function newPeer() {
     if (peer !== pc) return;
     if (peer.connectionState === 'failed') {
       reset();
-      toast('Connection failed. Please try again.', 'error');
+      toast('Connection failed', 'error');
     } else if (peer.connectionState === 'disconnected') {
-      toast('Other device disconnected', 'error');
+      toast('Disconnected', 'error');
     }
   });
   return peer;
@@ -61,7 +61,7 @@ function bindChannel(channel) {
   });
   channel.addEventListener('close', () => {
     if (dc !== channel) return;
-    setConnectionStatus('Other device disconnected', 'offline');
+    setConnectionStatus('Disconnected', 'offline');
     $('#dropzone').classList.add('disabled');
   });
 }
@@ -119,24 +119,24 @@ async function joinOffer(sdp) {
 
 async function handleCode(text, expected) {
   const payload = extractPayload(text);
-  if (!payload) throw new Error('That is not a valid code');
+  if (!payload) throw new Error('Invalid code');
   const signal = await decodeSignal(payload);
   if (signal.type !== expected) {
-    throw new Error(expected === 'a' ? 'That is a room code, not a reply code' : 'That is a reply code, not a room code');
+    throw new Error(expected === 'a' ? 'That\'s a room code, not a reply' : 'That\'s a reply code, not a room');
   }
   if (signal.type === 'o') {
     await joinOffer(signal.sdp);
   } else {
-    if (!pc) throw new Error('Create a room first, then enter the reply code');
+    if (!pc) throw new Error('Create a room first');
     if (dc?.readyState === 'open') throw new Error('Already connected');
     await acceptAnswer(pc, signal.sdp);
-    toast('Connecting…');
+    toast('Connecting');
   }
 }
 
 async function scanCode(expected) {
   if (!navigator.mediaDevices?.getUserMedia) {
-    toast('Camera access needs HTTPS — paste the code instead', 'error');
+    toast('Camera needs HTTPS — paste the code', 'error');
     return;
   }
   toggleScanner(true);
@@ -146,7 +146,7 @@ async function scanCode(expected) {
     if (text) await handleCode(text, expected);
   } catch (error) {
     const denied = error.name === 'NotAllowedError' || error.name === 'NotFoundError';
-    toast(denied ? 'Camera unavailable — paste the code instead' : error.message, 'error');
+    toast(denied ? 'Camera unavailable — paste the code' : error.message, 'error');
   } finally {
     toggleScanner(false);
     scanner = null;
@@ -180,12 +180,12 @@ async function copyLink(kind) {
   const link = links[kind];
   if (!link) return;
   const ok = await copyText(link);
-  toast(ok ? 'Link copied' : 'Could not copy the link', ok ? 'success' : 'error');
+  toast(ok ? 'Copied' : 'Copy failed', ok ? 'success' : 'error');
 }
 
 async function enqueueFiles(files) {
   if (!dc || dc.readyState !== 'open') {
-    toast('Not connected yet', 'error');
+    toast('Not connected', 'error');
     return;
   }
   queue.push(...files);
@@ -215,7 +215,7 @@ function openFromHash() {
   if (match[1] === 'o') {
     handleCode(match[0], 'o').catch((error) => toast(error.message, 'error'));
   } else {
-    toast('Reply codes must be entered on the device that created the room', 'error');
+    toast('Enter reply codes on the device that made the room', 'error');
   }
 }
 
