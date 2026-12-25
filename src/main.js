@@ -93,6 +93,7 @@ function hideCodeInputs() {
 }
 
 async function startCreate() {
+  if (pc) return;
   try {
     pc = newPeer();
     bindChannel(pc.createDataChannel('files'));
@@ -101,8 +102,7 @@ async function startCreate() {
     await drawQr($('#qr-offer'), links.o);
     showView('create');
   } catch (error) {
-    pc?.close();
-    pc = null;
+    reset();
     toast(error.message, 'error');
   }
 }
